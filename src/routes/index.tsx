@@ -308,6 +308,13 @@ function Portfolio() {
       <canvas ref={cursorTrailRef} aria-hidden className="cursor-trail pointer-events-none fixed inset-0 z-30" />
       <div aria-hidden className="cursor-aura pointer-events-none fixed left-0 top-0 z-30" />
       <span aria-hidden data-testid="rocket-cursor" className="rocket-cursor pointer-events-none fixed left-0 top-0 z-50 grid place-items-center"><span className="rocket-exhaust"/><Rocket className="rocket-body size-6" strokeWidth={1.8} /></span>
+      <div aria-hidden className="aurora-field">
+        <span className="aurora-blob aurora-blob-a" />
+        <span className="aurora-blob aurora-blob-b" />
+        <span className="aurora-blob aurora-blob-c" />
+        <span className="aurora-sweep" />
+        <span className="aurora-grain" />
+      </div>
       <div aria-hidden className="grid-lines pointer-events-none fixed inset-0 z-0 opacity-20" />
 
       <header className={`fixed inset-x-0 top-0 z-40 mx-auto transition-all duration-500 ${scrolled ? "py-3" : "py-6"}`}>

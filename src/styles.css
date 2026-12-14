@@ -175,6 +175,11 @@
 @keyframes line-grow { from{ transform:scaleX(0); opacity:0 } to{ transform:scaleX(1); opacity:1 } }
 @keyframes number-glow { 0%,100%{ text-shadow:0 0 0 transparent } 50%{ text-shadow:0 0 22px color-mix(in oklab,var(--primary) 55%,transparent) } }
 @keyframes social-rise { 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-4px) } }
+@keyframes aurora-drift-a { 0%,100%{ transform:translate3d(-6%,-4%,0) scale(1); opacity:.6 } 50%{ transform:translate3d(9%,7%,0) scale(1.2); opacity:.95 } }
+@keyframes aurora-drift-b { 0%,100%{ transform:translate3d(7%,6%,0) scale(1.12); opacity:.45 } 50%{ transform:translate3d(-8%,-7%,0) scale(.9); opacity:.8 } }
+@keyframes aurora-drift-c { 0%,100%{ transform:translate3d(0,7%,0) scale(.94); opacity:.35 } 50%{ transform:translate3d(6%,-9%,0) scale(1.24); opacity:.7 } }
+@keyframes aurora-sweep { from{ transform:rotate(0deg) } to{ transform:rotate(360deg) } }
+@keyframes grain-shift { 0%{ transform:translate3d(0,0,0) } 25%{ transform:translate3d(-2%,1%,0) } 50%{ transform:translate3d(1%,-2%,0) } 75%{ transform:translate3d(-1%,-1%,0) } 100%{ transform:translate3d(0,0,0) } }
 
 @utility glass-panel { background:linear-gradient(145deg,color-mix(in oklab,var(--surface) 96%,var(--primary) 4%),var(--surface)); border:1px solid var(--border); backdrop-filter:blur(18px); }
 @utility neon-shadow { box-shadow:0 24px 80px color-mix(in oklab,var(--background) 70%,transparent),0 0 42px color-mix(in oklab,var(--primary) 10%,transparent); }
@@ -184,6 +189,14 @@
 @utility revealed { opacity:1; transform:translateY(0); }
 @utility shimmer-button { position:relative; overflow:hidden; isolation:isolate; &::after{ content:""; position:absolute; inset:-20%; width:38%; background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--primary-foreground) 45%,transparent),transparent); animation:shimmer 3.2s ease-in-out infinite; } }
 @utility grid-lines { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:80px 80px; mask-image:linear-gradient(to bottom,black,transparent 68%); animation:grid-pan 24s linear infinite; }
+
+.aurora-field { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.aurora-blob { position:absolute; border-radius:999px; filter:blur(80px); mix-blend-mode:screen; will-change:transform,opacity; }
+.aurora-blob-a { width:62vmax; height:62vmax; left:-16vmax; top:-20vmax; background:radial-gradient(circle at 50% 50%,color-mix(in oklab,var(--primary) 24%,transparent),transparent 68%); animation:aurora-drift-a 26s ease-in-out infinite; }
+.aurora-blob-b { width:48vmax; height:48vmax; right:-14vmax; top:18vmax; background:radial-gradient(circle at 50% 50%,color-mix(in oklab,var(--accent) 20%,transparent),transparent 70%); animation:aurora-drift-b 34s ease-in-out infinite; }
+.aurora-blob-c { width:56vmax; height:56vmax; left:22vmax; bottom:-26vmax; background:radial-gradient(circle at 50% 50%,color-mix(in oklab,var(--primary) 15%,transparent),transparent 72%); animation:aurora-drift-c 44s ease-in-out infinite; }
+.aurora-sweep { position:absolute; left:50%; top:50%; width:170vmax; height:170vmax; margin:-85vmax 0 0 -85vmax; opacity:.42; background:conic-gradient(from 0deg,transparent 0deg,color-mix(in oklab,var(--primary) 10%,transparent) 46deg,transparent 104deg,transparent 186deg,color-mix(in oklab,var(--accent) 8%,transparent) 238deg,transparent 306deg); animation:aurora-sweep 52s linear infinite; }
+.aurora-grain { position:absolute; inset:-20%; opacity:.045; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation:grain-shift 5s steps(5) infinite; }
 
 .section-shell,
 .section-band { padding-block: clamp(6rem,10vw,9rem); }
@@ -423,6 +436,7 @@
   .cursor-aura,.cursor-trail,.rocket-cursor { display:none; }
   .hero-copy,.hero-portrait { transform:none; }
   .availability-badge,.kinetic-title span,.project-play,.grid-lines,.social-links a,.timeline-node,.stats-item strong,.skill-number { animation:none; }
+  .aurora-blob,.aurora-sweep,.aurora-grain { animation:none; }
   .ticker-track { animation:none; transform:none; }
   .qualification-ticker { overflow:hidden; mask-image:none; -webkit-mask-image:none; }
 }
