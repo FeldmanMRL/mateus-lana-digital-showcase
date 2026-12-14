@@ -156,30 +156,62 @@ function Portfolio() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
     let pointerFrame = 0;
-    let previousX = window.innerWidth / 2;
-    let previousY = window.innerHeight / 2;
-    const updatePointer = (event: globalThis.MouseEvent) => {
-      cancelAnimationFrame(pointerFrame);
-      pointerFrame = requestAnimationFrame(() => {
-        const deltaX = event.clientX - previousX;
-        const deltaY = event.clientY - previousY;
-        if (Math.hypot(deltaX, deltaY) > 1) {
-          document.documentElement.style.setProperty("--cursor-angle", `${Math.atan2(deltaY, deltaX) * 180 / Math.PI + 45}deg`);
-        }
-        document.documentElement.style.setProperty("--cursor-x", `${event.clientX}px`);
-        document.documentElement.style.setProperty("--cursor-y", `${event.clientY}px`);
-        document.documentElement.style.setProperty("--cursor-opacity", "1");
-        previousX = event.clientX;
-        previousY = event.clientY;
-      });
+    let x = 0, y = 0, targetX = 0, targetY = 0;
+    let angle = 0, targetAngle = 0, thrust = 0;
+    let initialized = false;
+    let lastTime = 0;
+    const root = document.documentElement;
+    const animatePointer = (now: number) => {
+      const elapsed = Math.min(now - (lastTime || now - 16), 32);
+      lastTime = now;
+      const follow = 1 - Math.exp(-elapsed / 24);
+      const turn = 1 - Math.exp(-elapsed / 85);
+      const distance = Math.hypot(targetX - x, targetY - y);
+      x += (targetX - x) * follow;
+      y += (targetY - y) * follow;
+      // Rotate through the shortest arc, including across the -180/180 boundary.
+      const angleDelta = ((targetAngle - angle + 540) % 360 + 360) % 360 - 180;
+      angle += angleDelta * turn;
+      thrust += (Math.min(distance / 55, 1) - thrust) * follow;
+      root.style.setProperty("--cursor-x", `${x}px`);
+      root.style.setProperty("--cursor-y", `${y}px`);
+      root.style.setProperty("--cursor-angle", `${angle}deg`);
+      root.style.setProperty("--rocket-thrust", `${thrust.toFixed(3)}`);
+      if (distance > .1 || Math.abs(angleDelta) > .1 || thrust > .005) {
+        pointerFrame = requestAnimationFrame(animatePointer);
+      } else {
+        pointerFrame = 0;
+        lastTime = 0;
+      }
     };
-    const hidePointer = () => document.documentElement.style.setProperty("--cursor-opacity", "0");
+    const updatePointer = (event: globalThis.MouseEvent) => {
+      const deltaX = event.clientX - targetX;
+      const deltaY = event.clientY - targetY;
+      if (initialized && Math.hypot(deltaX, deltaY) > 2) {
+        targetAngle = Math.atan2(deltaY, deltaX) * 180 / Math.PI + 45;
+      }
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!initialized) { x = targetX; y = targetY; initialized = true; }
+      root.style.setProperty("--cursor-opacity", "1");
+      if (!pointerFrame) pointerFrame = requestAnimationFrame(animatePointer);
+    };
+    const hidePointer = () => {
+      root.style.setProperty("--cursor-opacity", "0");
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
+      lastTime = 0;
+      initialized = false;
+    };
     window.addEventListener("mousemove", updatePointer, { passive: true });
+    window.addEventListener("blur", hidePointer);
     document.documentElement.addEventListener("mouseleave", hidePointer);
     return () => {
       window.removeEventListener("mousemove", updatePointer);
+      window.removeEventListener("blur", hidePointer);
       document.documentElement.removeEventListener("mouseleave", hidePointer);
       cancelAnimationFrame(pointerFrame);
+      root.style.setProperty("--cursor-opacity", "0");
     };
   }, []);
 
@@ -275,7 +307,7 @@ function Portfolio() {
     <main className="mesh-bg min-h-screen text-foreground">
       <canvas ref={cursorTrailRef} aria-hidden className="cursor-trail pointer-events-none fixed inset-0 z-30" />
       <div aria-hidden className="cursor-aura pointer-events-none fixed left-0 top-0 z-30" />
-      <span aria-hidden className="rocket-cursor pointer-events-none fixed left-0 top-0 z-50 grid place-items-center"><Rocket className="size-6" strokeWidth={1.8} /></span>
+      <span aria-hidden data-testid="rocket-cursor" className="rocket-cursor pointer-events-none fixed left-0 top-0 z-50 grid place-items-center"><span className="rocket-exhaust"/><Rocket className="rocket-body size-6" strokeWidth={1.8} /></span>
       <div aria-hidden className="grid-lines pointer-events-none fixed inset-0 z-0 opacity-20" />
 
       <header className={`fixed inset-x-0 top-0 z-40 mx-auto transition-all duration-500 ${scrolled ? "py-3" : "py-6"}`}>

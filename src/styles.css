@@ -265,8 +265,27 @@
   transform:translate3d(calc(var(--cursor-x,50vw) - 16px),calc(var(--cursor-y,50vh) - 16px),0) rotate(var(--cursor-angle,0deg));
   transform-origin:center;
   transition:opacity .2s ease;
-  animation:rocket-flame .8s ease-in-out infinite;
-  filter:drop-shadow(0 0 7px color-mix(in oklab,var(--primary) 75%,transparent));
+  will-change:transform;
+  filter:drop-shadow(0 0 5px color-mix(in oklab,var(--primary) 65%,transparent));
+}
+.rocket-body { position:relative; z-index:1; }
+.rocket-exhaust {
+  position:absolute;
+  left:7px;
+  top:24px;
+  width:7px;
+  height:calc(8px + var(--rocket-thrust,0) * 22px);
+  border-radius:40% 40% 80% 80%;
+  background:linear-gradient(var(--foreground),var(--primary) 30%,var(--accent) 65%,transparent);
+  transform:rotate(45deg);
+  transform-origin:50% 0;
+  opacity:calc(.35 + var(--rocket-thrust,0) * .6);
+  animation:exhaust-flicker .16s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 4px var(--primary));
+}
+@keyframes exhaust-flicker {
+  from { scale:.8 1; }
+  to { scale:1.1 .85; }
 }
 
 .hero-depth { --hero-x:0; --hero-y:0; perspective:1200px; }
